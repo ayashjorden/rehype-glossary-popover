@@ -1,6 +1,6 @@
 {
   "name": "rehype-glossary-popover",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-JS build-time Rehype plugin for central glossary popovers with pluggable source adapters.",
   "type": "module",
   "license": "MIT",
