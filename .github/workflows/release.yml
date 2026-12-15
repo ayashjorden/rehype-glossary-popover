@@ -27,8 +27,8 @@ jobs:
         run: mise run test
       - name: Build package
         run: mise run build
-      - name: Publish to npm
-        run: mise exec -- npm publish --provenance --access public
+      - name: Stage npm release
+        run: mise exec -- sh -c "npm install -g npm@latest && npm stage publish --provenance --access public"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
