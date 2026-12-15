@@ -1,0 +1,46 @@
+{
+  "name": "rehype-glossary-popover",
+  "version": "0.1.0",
+  "description": "Zero-JS build-time Rehype plugin for central glossary popovers with pluggable source adapters.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jordan Bar <ayash.jorden@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ayashjorden/rehype-glossary-popover.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc && cp src/styles.css dist/styles.css",
+    "prepare": "pnpm build",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "unist-util-visit": "^5.0.0",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/hast": "^3.0.4",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.21.0",
+    "prettier": "^3.5.0",
+    "rehype-parse": "^9.0.1",
+    "rehype-stringify": "^10.0.1",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.25.0",
+    "unified": "^11.0.5",
+    "vitest": "^3.0.7"
+  }
+}
