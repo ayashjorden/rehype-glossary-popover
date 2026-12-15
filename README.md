@@ -2,6 +2,10 @@
 
 Zero-JS build-time Rehype plugin for central glossary popovers with pluggable source adapters (JSON/YAML files, in-memory maps, or cached remote term banks).
 
+![Glossary popover demo](docs/demo.gif)
+
+Live demo on [unborked.lol](https://unborked.lol/posts/custom-soldering-microscope-station/) (hover `HDMI`, `C-mount`, `PETG`, `OpenSCAD`, `STL`).
+
 ## Install
 
 ```sh
