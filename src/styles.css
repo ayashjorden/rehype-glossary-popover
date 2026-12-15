@@ -53,6 +53,24 @@
   top: calc(100% + 0.45rem);
 }
 
+/* Invisible hover-bridge across the gap so moving the cursor onto "Learn more" keeps :hover active */
+.glossary-popover::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.6rem;
+}
+
+.glossary-term[data-placement="top"] .glossary-popover::after,
+.glossary-term:not([data-placement]) .glossary-popover::after {
+  top: 100%;
+}
+
+.glossary-term[data-placement="bottom"] .glossary-popover::after {
+  bottom: 100%;
+}
+
 .glossary-term:hover .glossary-popover,
 .glossary-term:focus-visible .glossary-popover,
 .glossary-term:focus-within .glossary-popover {
