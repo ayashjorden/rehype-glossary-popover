@@ -27,7 +27,8 @@
     "./styles.css": "./dist/styles.css"
   },
   "files": [
-    "dist"
+    "dist",
+    ".agents/skills"
   ],
   "scripts": {
     "build": "tsc && cp src/styles.css dist/styles.css",

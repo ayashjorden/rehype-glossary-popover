@@ -51,6 +51,14 @@ Import the optional stylesheet in your global CSS and customize with CSS variabl
 }
 ```
 
+## AI Agent Skill
+
+This repo ships an AI agent skill at [`.agents/skills/glossary-setup/SKILL.md`](.agents/skills/glossary-setup/SKILL.md) (also included in `node_modules/rehype-glossary-popover/.agents/skills/glossary-setup/SKILL.md`).
+
+Point your coding agent (Antigravity, Claude Code, Codex, Cursor, etc.) at the skill file or copy `.agents/skills/glossary-setup` into your project's `.agents/skills/` directory, then ask it to:
+
+> "Use `glossary-setup` to scan this repo for technical terms, recommend local vs. remote sources, and wire `rehype-glossary-popover` into the build."
+
 ## Help Wanted (Backend Adapters)
 
 `rehype-glossary-popover` ships with `objectSource`, `fileSource` (JSON/YAML), `fetchSource` (disk-cached), and `wikipediaSource`. Contributions for additional `GlossarySource` adapters are very welcome:
