@@ -108,16 +108,28 @@ export function fetchSource(options: FetchSourceOptions): GlossarySource {
         if (
           parsed &&
           typeof parsed.updatedAt === "number" &&
+          Number.isFinite(parsed.updatedAt) &&
+          parsed.updatedAt <= Date.now() + 60_000 &&
           parsed.entries &&
           typeof parsed.entries === "object" &&
           !Array.isArray(parsed.entries)
         ) {
+          const validEntries = Object.create(null) as GlossaryMap;
+          for (const [k, v] of Object.entries(parsed.entries)) {
+            if (k === "__proto__") continue;
+            if (
+              v &&
+              typeof v === "object" &&
+              !Array.isArray(v) &&
+              typeof v.term === "string" &&
+              typeof v.definition === "string"
+            ) {
+              validEntries[k] = v;
+            }
+          }
           cached = {
             updatedAt: parsed.updatedAt,
-            entries: Object.assign(
-              Object.create(null) as GlossaryMap,
-              parsed.entries
-            ),
+            entries: validEntries,
           };
         }
       } catch {
@@ -145,14 +157,16 @@ export function fetchSource(options: FetchSourceOptions): GlossarySource {
 
       try {
         await fs.mkdir(path.dirname(resolvedCache), { recursive: true });
+        const tmpPath = `${resolvedCache}.${process.pid}.${Date.now()}.tmp`;
         await fs.writeFile(
-          resolvedCache,
+          tmpPath,
           JSON.stringify(
             { updatedAt: Date.now(), entries: nextEntries },
             null,
             2
           )
         );
+        await fs.rename(tmpPath, resolvedCache);
       } catch {
         // Non-fatal if filesystem is read-only
       }
@@ -176,11 +190,14 @@ export function wikipediaSource(
     cachePath: options.cachePath,
     ttlMs: options.ttlMs,
     async fetcher(term) {
-      const slug = encodeURIComponent(term.replace(/\s+/g, "_"));
+      const normalized = term.trim().replace(/\s+/g, "_");
+      if (!normalized || normalized === "." || normalized === "..") return null;
+      const slug = encodeURIComponent(normalized);
       const res = await fetchFn(
         `https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`,
         {
           headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(10_000),
         }
       );
       if (!res.ok) return null;

@@ -27,6 +27,9 @@ const DEFAULT_SKIP_TAGS = new Set([
   "pre",
   "script",
   "style",
+  "textarea",
+  "title",
+  "noscript",
   "h1",
   "h2",
   "h3",
@@ -92,7 +95,7 @@ function buildLookup(map: GlossaryMap): {
 
 function isSafeUrl(raw: string): boolean {
   const trimmed = raw.trim();
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  if (/^\/[^/\\]/.test(trimmed)) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === "https:" || parsed.protocol === "http:";
@@ -120,7 +123,7 @@ function defaultRenderPopover(
       type: "element",
       tagName: "a",
       properties: {
-        href: entry.url,
+        href: entry.url.trim(),
         className: [linkClass],
         target: "_blank",
         rel: ["noopener", "noreferrer"],

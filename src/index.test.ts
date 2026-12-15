@@ -6,6 +6,7 @@ import rehypeStringify from "rehype-stringify";
 import { unified } from "unified";
 import { describe, expect, it, vi } from "vitest";
 import rehypeGlossary, {
+  fetchSource,
   fileSource,
   objectSource,
   wikipediaSource,
@@ -152,5 +153,122 @@ describe("rehypeGlossary", () => {
 
     expect(html).toContain("Class initializer method.");
     expect(html).toContain("String conversion method.");
+  });
+
+  it("rejects backslash protocol-relative URLs like /\\\\evil.com and trims safe URLs", async () => {
+    const html = await render("<p>BackslashUrl and RelUrl</p>", {
+      sources: [
+        objectSource({
+          BackslashUrl: {
+            definition: "Should strip backslash URL.",
+            url: "/\\evil.com",
+          },
+          RelUrl: {
+            definition: "Should keep relative URL.",
+            url: "  /docs/term  ",
+          },
+        }),
+      ],
+    });
+
+    expect(html).not.toContain("evil.com");
+    expect(html).toContain('href="/docs/term"');
+  });
+
+  it("skips textarea, title, and noscript elements", async () => {
+    const html = await render(
+      "<title>B-Rep</title><textarea>B-Rep</textarea><noscript>B-Rep</noscript><p>B-Rep</p>",
+      {
+        sources: [objectSource({ "B-Rep": "Boundary representation." })],
+      }
+    );
+
+    const matches = html.match(/class="glossary-term"/g) ?? [];
+    expect(matches).toHaveLength(1);
+    expect(html).toContain("<title>B-Rep</title>");
+    expect(html).toContain("<textarea>B-Rep</textarea>");
+    expect(html).toContain("<noscript>B-Rep</noscript>");
+  });
+
+  it("ignores malformed and future-dated cache entries in fetchSource", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "glossary-sec-"));
+    const malformedCache = path.join(tmpDir, "malformed.json");
+    const futureCache = path.join(tmpDir, "future.json");
+
+    await fs.writeFile(
+      malformedCache,
+      JSON.stringify({
+        updatedAt: Date.now(),
+        entries: {
+          BadTerm: { term: 123, definition: null },
+          GoodTerm: { term: "GoodTerm", definition: "Cached valid def." },
+        },
+      })
+    );
+
+    const fetcherMalformed = vi.fn(async (term: string) => ({
+      term,
+      definition: `Fetched ${term}`,
+    }));
+
+    const outMalformed = await fetchSource({
+      terms: ["BadTerm", "GoodTerm"],
+      cachePath: malformedCache,
+      fetcher: fetcherMalformed,
+    }).load();
+
+    expect(fetcherMalformed).toHaveBeenCalledTimes(1);
+    expect(fetcherMalformed).toHaveBeenCalledWith("BadTerm");
+    expect(outMalformed.BadTerm.definition).toBe("Fetched BadTerm");
+    expect(outMalformed.GoodTerm.definition).toBe("Cached valid def.");
+
+    await fs.writeFile(
+      futureCache,
+      JSON.stringify({
+        updatedAt: Date.now() + 120_000,
+        entries: {
+          FutureTerm: { term: "FutureTerm", definition: "Poisoned future" },
+        },
+      })
+    );
+
+    const fetcherFuture = vi.fn(async (term: string) => ({
+      term,
+      definition: `Fresh ${term}`,
+    }));
+
+    const outFuture = await fetchSource({
+      terms: ["FutureTerm"],
+      cachePath: futureCache,
+      fetcher: fetcherFuture,
+    }).load();
+
+    expect(fetcherFuture).toHaveBeenCalledTimes(1);
+    expect(outFuture.FutureTerm.definition).toBe("Fresh FutureTerm");
+
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
+
+  it("rejects dot-segment terms and passes timeout signal in wikipediaSource", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "glossary-wiki-"));
+    const cachePath = path.join(tmpDir, "wiki.json");
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ extract: "Valid term summary." }),
+    });
+
+    const entries = await wikipediaSource([".", "..", "CAD"], {
+      cachePath,
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    }).load();
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[0]?.[0]).toContain("/CAD");
+    expect(mockFetch.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+    expect(entries["."]).toBeUndefined();
+    expect(entries[".."]).toBeUndefined();
+    expect(entries.CAD?.definition).toBe("Valid term summary.");
+
+    await fs.rm(tmpDir, { recursive: true, force: true });
   });
 });
