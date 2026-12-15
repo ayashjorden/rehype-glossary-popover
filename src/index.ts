@@ -90,6 +90,17 @@ function buildLookup(map: GlossaryMap): {
   };
 }
 
+function isSafeUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 function defaultRenderPopover(
   entry: GlossaryEntry,
   matchedText: string,
@@ -103,7 +114,7 @@ function defaultRenderPopover(
   const popoverChildren: Element["children"] = [
     { type: "text", value: entry.definition },
   ];
-  if (entry.url) {
+  if (entry.url && isSafeUrl(entry.url)) {
     popoverChildren.push({ type: "text", value: " " });
     popoverChildren.push({
       type: "element",

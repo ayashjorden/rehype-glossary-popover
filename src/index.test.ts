@@ -117,4 +117,26 @@ describe("rehypeGlossary", () => {
 
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
+
+  it("escapes HTML in definitions and strips unsafe URLs", async () => {
+    const html = await render("<p>XSS and SafeLink</p>", {
+      sources: [
+        objectSource({
+          XSS: {
+            definition: "<script>alert(1)</script> definition",
+            url: "javascript:alert(1)",
+          },
+          SafeLink: {
+            definition: "Safe definition",
+            url: "https://example.com/term",
+          },
+        }),
+      ],
+    });
+
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&#x3C;script>alert(1)&#x3C;/script>");
+    expect(html).not.toContain("javascript:alert(1)");
+    expect(html).toContain('href="https://example.com/term"');
+  });
 });
