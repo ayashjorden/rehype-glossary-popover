@@ -139,4 +139,18 @@ describe("rehypeGlossary", () => {
     expect(html).not.toContain("javascript:alert(1)");
     expect(html).toContain('href="https://example.com/term"');
   });
+
+  it("handles Object.prototype key names like constructor and toString safely", async () => {
+    const html = await render("<p>constructor and toString</p>", {
+      sources: [
+        objectSource({
+          constructor: "Class initializer method.",
+          toString: "String conversion method.",
+        }),
+      ],
+    });
+
+    expect(html).toContain("Class initializer method.");
+    expect(html).toContain("String conversion method.");
+  });
 });

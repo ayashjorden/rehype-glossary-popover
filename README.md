@@ -63,6 +63,12 @@ Point your coding agent (Antigravity, Claude Code, Codex, Cursor, etc.) at the s
 
 > "Use `glossary-setup` to scan this repo for technical terms, recommend local vs. remote sources, and wire `rehype-glossary-popover` into the build."
 
+## Security
+
+- **Escaped output & safe URLs:** `term` and `definition` strings are inserted as escaped HAST text nodes, and `entry.url` is restricted to `http:`, `https:`, or relative `/` paths.
+- **Keep `.cache/` gitignored:** `fetchSource` and `wikipediaSource` cache remote lookups in `.cache/rehype-glossary.json` by default—keep `.cache/` out of version control so untrusted PRs cannot inject cached entries.
+- **Custom `renderPopover`:** If you supply a custom `renderPopover` function, build HAST `text` nodes (not raw HTML) for untrusted glossary strings.
+
 ## Help Wanted (Backend Adapters)
 
 `rehype-glossary-popover` ships with `objectSource`, `fileSource` (JSON/YAML), `fetchSource` (disk-cached), and `wikipediaSource`. Contributions for additional `GlossarySource` adapters are very welcome:

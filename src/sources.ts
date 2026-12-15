@@ -9,8 +9,9 @@ import type {
 } from "./types.js";
 
 function normalizeMap(raw: Record<string, GlossaryInputEntry>): GlossaryMap {
-  const out: GlossaryMap = {};
+  const out = Object.create(null) as GlossaryMap;
   for (const [term, value] of Object.entries(raw)) {
+    if (term === "__proto__") continue;
     if (typeof value === "string") {
       out[term] = { term, definition: value };
     } else {
@@ -96,13 +97,31 @@ export function fetchSource(options: FetchSourceOptions): GlossarySource {
     name,
     async load() {
       const resolvedCache = path.resolve(cachePath);
-      let cached: CachePayload = { updatedAt: 0, entries: {} };
+      let cached: CachePayload = {
+        updatedAt: 0,
+        entries: Object.create(null) as GlossaryMap,
+      };
       try {
-        cached = JSON.parse(
+        const parsed = JSON.parse(
           await fs.readFile(resolvedCache, "utf-8")
-        ) as CachePayload;
+        ) as Partial<CachePayload> | null;
+        if (
+          parsed &&
+          typeof parsed.updatedAt === "number" &&
+          parsed.entries &&
+          typeof parsed.entries === "object" &&
+          !Array.isArray(parsed.entries)
+        ) {
+          cached = {
+            updatedAt: parsed.updatedAt,
+            entries: Object.assign(
+              Object.create(null) as GlossaryMap,
+              parsed.entries
+            ),
+          };
+        }
       } catch {
-        // Cache miss is expected on first run
+        // Cache miss or invalid cache JSON is expected on first run
       }
 
       const fresh = Date.now() - cached.updatedAt < ttlMs;
@@ -111,7 +130,10 @@ export function fetchSource(options: FetchSourceOptions): GlossarySource {
         return cached.entries;
       }
 
-      const nextEntries: GlossaryMap = { ...cached.entries };
+      const nextEntries = Object.assign(
+        Object.create(null) as GlossaryMap,
+        cached.entries
+      );
       for (const term of fresh ? missing : terms) {
         try {
           const entry = await fetcher(term);

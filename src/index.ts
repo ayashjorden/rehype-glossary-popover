@@ -172,7 +172,7 @@ export default function rehypeGlossary(options: RehypeGlossaryOptions) {
   async function getMergedMap(): Promise<GlossaryMap> {
     if (cachedMerged) return cachedMerged;
     const loaded = await Promise.all(sources.map((s) => s.load()));
-    const merged: GlossaryMap = {};
+    const merged = Object.create(null) as GlossaryMap;
     // Reverse order so earlier sources override later ones
     for (let i = loaded.length - 1; i >= 0; i--) {
       Object.assign(merged, loaded[i]);
