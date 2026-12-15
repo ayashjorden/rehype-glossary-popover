@@ -1,4 +1,5 @@
 import "ci.pkl"
+import "release.pkl"
 
 local actionRefs: Mapping<String, String> = new {
   ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"] = "v7.0.1"
@@ -14,6 +15,9 @@ output {
   files {
     ["ci.yml"] {
       text = annotateUses(ci.output.text)
+    }
+    ["release.yml"] {
+      text = annotateUses(release.output.text)
     }
   }
 }

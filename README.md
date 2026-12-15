@@ -14,7 +14,10 @@ pnpm add github:ayashjorden/rehype-glossary-popover
 
 ```ts
 // astro.config.ts
-import rehypeGlossary, { fileSource } from "rehype-glossary-popover";
+import rehypeGlossary, {
+  fileSource,
+  wikipediaSource,
+} from "rehype-glossary-popover";
 
 export default defineConfig({
   markdown: {
@@ -22,7 +25,10 @@ export default defineConfig({
       [
         rehypeGlossary,
         {
-          sources: [fileSource("./src/data/glossary.json")],
+          sources: [
+            fileSource("./src/data/glossary.json"),
+            wikipediaSource(["HDMI", "OpenSCAD"]),
+          ],
           placement: "top",
           firstOccurrenceOnly: true,
         },
@@ -44,3 +50,15 @@ Import the optional stylesheet in your global CSS and customize with CSS variabl
   --glossary-accent: var(--accent);
 }
 ```
+
+## Help Wanted (Backend Adapters)
+
+`rehype-glossary-popover` ships with `objectSource`, `fileSource` (JSON/YAML), `fetchSource` (disk-cached), and `wikipediaSource`. Contributions for additional `GlossarySource` adapters are very welcome:
+
+- **Wiktionary (`wiktionarySource`):** Plain-English dictionary and etymology definitions (no API key).
+- **MDN Web Docs (`mdnSource`):** Web/JS/CSS/HTML API summaries for developer blogs.
+- **Merriam-Webster / Wordnik / Oxford:** Formal dictionary adapters (keyed).
+- **Remote URL (`urlSource`):** Fetch and cache a shared JSON/YAML glossary from a team URL.
+- **Notion / Airtable / Google Sheets:** Pull living glossaries maintained by non-technical editors.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.

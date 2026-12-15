@@ -4,6 +4,16 @@
   "description": "Zero-JS build-time Rehype plugin for central glossary popovers with pluggable source adapters.",
   "type": "module",
   "license": "MIT",
+  "keywords": [
+    "rehype",
+    "rehype-plugin",
+    "glossary",
+    "popover",
+    "tooltip",
+    "astro",
+    "markdown",
+    "mdx"
+  ],
   "author": "Jordan Bar <ayash.jorden@gmail.com>",
   "repository": {
     "type": "git",
