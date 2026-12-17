@@ -196,14 +196,28 @@ export default function rehypeGlossary(options: RehypeGlossaryOptions) {
       nodes: RootContent[];
     }> = [];
 
+    // Find skipped text first, including nested cases (e.g. <strong> inside <a> or <h2>),
+    // so a term that is never annotated doesn't count as its first occurrence
+    const skippedTextNodes = new Set<Text>();
+    const stack: Parent[] = [];
+    function markSkipped(node: Root | RootContent): void {
+      if (node.type === "text") {
+        if (hasSkipAncestor(stack, skipTags)) skippedTextNodes.add(node);
+        return;
+      }
+      if ("children" in node && Array.isArray(node.children)) {
+        stack.push(node as Parent);
+        for (const child of node.children) {
+          markSkipped(child as RootContent);
+        }
+        stack.pop();
+      }
+    }
+    markSkipped(tree);
+
     visit(tree, "text", (node: Text, index, parent) => {
       if (index === undefined || !parent) return;
-      // Walk ancestors via a quick tree check: skip immediate or nested skipTags
-      if (parent.type === "element" && skipTags.has(parent.tagName)) return;
-      if (parent.type === "element") {
-        const props = parent.properties ?? {};
-        if ("dataNoGlossary" in props || "data-no-glossary" in props) return;
-      }
+      if (skippedTextNodes.has(node)) return;
 
       const text = node.value;
       regex.lastIndex = 0;
@@ -241,29 +255,9 @@ export default function rehypeGlossary(options: RehypeGlossaryOptions) {
       }
     });
 
-    // Check full ancestor chain for nested skipped tags (e.g. <strong> inside <a> or <h2>)
-    const skippedTextNodes = new Set<Text>();
-    const stack: Parent[] = [];
-    function markSkipped(node: Root | RootContent): void {
-      if (node.type === "text") {
-        if (hasSkipAncestor(stack, skipTags)) skippedTextNodes.add(node);
-        return;
-      }
-      if ("children" in node && Array.isArray(node.children)) {
-        stack.push(node as Parent);
-        for (const child of node.children) {
-          markSkipped(child as RootContent);
-        }
-        stack.pop();
-      }
-    }
-    markSkipped(tree);
-
     // Apply replacements in reverse order so sibling indices stay valid
     for (let i = replacements.length - 1; i >= 0; i--) {
       const { parent, index, nodes } = replacements[i];
-      const original = parent.children[index];
-      if (original?.type === "text" && skippedTextNodes.has(original)) continue;
       parent.children.splice(index, 1, ...(nodes as Parent["children"]));
     }
   };

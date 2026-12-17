@@ -43,6 +43,21 @@ describe("rehypeGlossary", () => {
     expect(out).toContain("Boundary representation solid modeling.");
   });
 
+  it("does not count nested skipped text as the first occurrence", async () => {
+    const sources = [objectSource({ HDMI: "Video interface." })];
+    for (const skipped of [
+      '<p><a href="/x"><strong>HDMI</strong></a></p>',
+      "<h2><em>HDMI</em></h2>",
+      "<div data-no-glossary><p>HDMI</p></div>",
+    ]) {
+      const out = await render(`${skipped}<p>Later HDMI here.</p>`, {
+        sources,
+      });
+      expect(out.match(/class="glossary-term"/g) ?? []).toHaveLength(1);
+      expect(out).toContain('<p>Later <span class="glossary-term"');
+    }
+  });
+
   it("supports priority-ordered sources where earlier sources override later ones", async () => {
     const out = await render("<p>FDM printing.</p>", {
       sources: [
