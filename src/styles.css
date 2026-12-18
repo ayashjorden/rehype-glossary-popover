@@ -79,6 +79,44 @@
   pointer-events: auto;
 }
 
+/* Escape clipping ancestors and stay inside the viewport. Browsers without anchor positioning keep the rules above. */
+@supports (position-area: top span-all) and (anchor-scope: --glossary-term) {
+  .glossary-term {
+    anchor-name: --glossary-term;
+    anchor-scope: --glossary-term;
+  }
+
+  .glossary-term .glossary-popover {
+    position: fixed;
+    inset: auto;
+    transform: none;
+    margin: 0.45rem;
+    position-anchor: --glossary-term;
+    position-area: top span-all;
+    justify-self: anchor-center;
+    position-try-fallbacks: flip-block;
+  }
+
+  .glossary-term[data-placement="top"] .glossary-popover,
+  .glossary-term:not([data-placement]) .glossary-popover {
+    bottom: auto;
+  }
+
+  .glossary-term[data-placement="bottom"] .glossary-popover {
+    top: auto;
+    position-area: bottom span-all;
+  }
+
+  /* The popover can flip, so bridge the gap on both sides, behind its content */
+  .glossary-term[data-placement] .glossary-popover::after,
+  .glossary-term:not([data-placement]) .glossary-popover::after {
+    top: -0.6rem;
+    bottom: -0.6rem;
+    height: auto;
+    z-index: -1;
+  }
+}
+
 .glossary-link {
   color: var(--glossary-accent);
   text-decoration: underline dashed;
