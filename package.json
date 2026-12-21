@@ -15,6 +15,7 @@
     "mdx"
   ],
   "author": "Jordan Bar <ayash.jorden@gmail.com>",
+  "homepage": "https://unborked.lol/posts/rehype-glossary-popover/",
   "repository": {
     "type": "git",
     "url": "https://github.com/ayashjorden/rehype-glossary-popover.git"
